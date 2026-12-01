@@ -68,7 +68,8 @@ The following are the variables accepted by the module.
 | aws_ami_owners                                  | AWS marketplace account(s) that owns the Rubrik Cloud Cluster AMIs. Use [\"345084742485\"] for AWS GovCloud.             |  list  |      ["679593333241"]      |    no    |
 | aws_ami_filter                                  | Cloud Cluster AWS AMI name pattern(s) to search for. Use [\"rubrik-mp-cc-[X]*\"]. Where [X] is the major version of CDM. |  list  |                            |   yes    |
 | aws_image_id                                    | AWS Image ID to deploy. Set to 'latest' or leave blank to deploy the latest version as determined by `aws_ami_filter`.   | string |           latest           |    no    |
-| aws_key_pair_name                               | Name for the AWS SSH Key-Pair being created or the existing AWS SSH Key-Pair being used.                                 | string |                            |    no    |
+| aws_create_key_pair                             | Whether to generate and attach an SSH key pair. Set to false to launch a new cluster without one.                         |  bool  |            true            |    no    |
+| aws_key_pair_name                               | Name of the SSH key pair created by the module. Leave blank to use the generated name.                                  | string |                            |    no    |
 | private_key_recovery_window_in_days             | Recovery window in days to recover script generated ssh private key.                                                     | string |             30             |    no    |
 
 *Note: When using the `aws_tags` variable, the "Name" tag is automatically used by this TF for those resources that support it.*
@@ -77,7 +78,10 @@ The following are the variables accepted by the module.
 
 *Note: When using the `aws_image_id` variable, see [Selecting a specific image](#selecting-a-specific-image) for details on finding images.*
 
-*Note: When using the `aws_key_pair_name` variable, if a new AWS SSH Key-Pair is being created and no name is specified, a name will be automatically generated.*
+If `aws_create_key_pair` is `true` and no `aws_key_pair_name` is supplied, the name is generated automatically. If
+`aws_create_key_pair` is `false`, no key pair or private-key secret is created and `aws_key_pair_name` is ignored.
+Leave the default enabled for existing clusters. Disabling it removes the managed key resources but does not remove
+keys already installed on running nodes.
 
 <br>
 
