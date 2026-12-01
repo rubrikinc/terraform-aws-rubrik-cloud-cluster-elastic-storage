@@ -25,6 +25,17 @@ module "rubrik_aws_cloud_cluster" {
 }
 ```
 
+### Deploying without an SSH key pair
+
+For a new cluster, set `aws_create_key_pair = false` in the module call to launch EC2 instances without an SSH key pair.
+The module skips private key generation and Secrets Manager storage; the two SSH key outputs are unset, and
+`aws_key_pair_name` is ignored.
+
+Leave the setting at its default (`true`) when upgrading an existing cluster. Terraform may report three SSH resources
+moving to their `[0]` state addresses; these moves don't recreate the resources. Don't disable key creation on an
+existing cluster to revoke SSH access: it removes the managed key resources but does not remove keys already installed
+on running nodes.
+
 ## Changelog
 
 ### v1.6.2
@@ -300,6 +311,7 @@ welcome. Thank you in advance for all of your issues, pull requests, and comment
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_aws_cloud_cluster_ec2_instance_profile_precreated"></a> [aws\_cloud\_cluster\_ec2\_instance\_profile\_precreated](#input\_aws\_cloud\_cluster\_ec2\_instance\_profile\_precreated) | Indicates whether the AWS IAM instance profile specified already exists. If `true` then the `aws_cloud_cluster_ec2_instance_profile_name` must be specified. <br/>    Valid values: true, false | `bool` | `false` | no |
+| <a name="input_aws_create_key_pair"></a> [aws\_create\_key\_pair](#input\_aws\_create\_key\_pair) | Whether to generate an SSH key pair and attach it to the EC2 instances. Set to false for new deployments that should launch without an SSH key pair. | `bool` | `true` | no |
 | <a name="input_aws_disable_api_termination"></a> [aws\_disable\_api\_termination](#input\_aws\_disable\_api\_termination) | If true, enables EC2 Instance Termination Protection on the Rubrik Cloud Cluster nodes. | `bool` | `true` | no |
 | <a name="input_aws_instance_imdsv2"></a> [aws\_instance\_imdsv2](#input\_aws\_instance\_imdsv2) | Enable support for IMDSv2 instances. Only supported with CCES v8.1.3 or CCES v9.0 and higher. | `bool` | `false` | no |
 | <a name="input_create_s3_vpc_endpoint"></a> [create\_s3\_vpc\_endpoint](#input\_create\_s3\_vpc\_endpoint) | Determines whether an S3 VPC endpoint is created. | `bool` | `true` | no |
@@ -332,7 +344,7 @@ welcome. Thank you in advance for all of your issues, pull requests, and comment
 | <a name="input_aws_cloud_cluster_iam_role_policy_name"></a> [aws\_cloud\_cluster\_iam\_role\_policy\_name](#input\_aws\_cloud\_cluster\_iam\_role\_policy\_name) | AWS IAM Role policy name for Cloud Cluster ES. If blank a name will be auto generated. | `string` | `""` | no |
 | <a name="input_aws_image_id"></a> [aws\_image\_id](#input\_aws\_image\_id) | AWS Image ID to deploy. Set to 'latest' or leave blank to deploy the latest version from the marketplace. | `string` | `"latest"` | no |
 | <a name="input_aws_instance_type"></a> [aws\_instance\_type](#input\_aws\_instance\_type) | The type of instance to use as Rubrik Cloud Cluster nodes. CC-ES requires m5.4xlarge. | `string` | `"m5.4xlarge"` | no |
-| <a name="input_aws_key_pair_name"></a> [aws\_key\_pair\_name](#input\_aws\_key\_pair\_name) | Name for the AWS SSH Key-Pair being created or the existing AWS SSH Key-Pair being used. | `string` | `""` | no |
+| <a name="input_aws_key_pair_name"></a> [aws\_key\_pair\_name](#input\_aws\_key\_pair\_name) | Name of the AWS SSH key pair created by the module. Leave blank to use the generated name. Ignored when aws_create_key_pair is false. | `string` | `""` | no |
 | <a name="input_aws_subnet_id"></a> [aws\_subnet\_id](#input\_aws\_subnet\_id) | The VPC Subnet ID to launch Rubrik Cloud Cluster in. | `string` | n/a | yes |
 | <a name="input_aws_vpc_cloud_cluster_hosts_sg_name"></a> [aws\_vpc\_cloud\_cluster\_hosts\_sg\_name](#input\_aws\_vpc\_cloud\_cluster\_hosts\_sg\_name) | The name of the security group to create for Rubrik Cloud Cluster to communicate with EC2 instances. | `string` | `"Rubrik Cloud Cluster Hosts"` | no |
 | <a name="input_aws_vpc_cloud_cluster_nodes_sg_name"></a> [aws\_vpc\_cloud\_cluster\_nodes\_sg\_name](#input\_aws\_vpc\_cloud\_cluster\_nodes\_sg\_name) | The name of the security group to create for Rubrik Cloud Cluster to use. | `string` | `"Rubrik Cloud Cluster Nodes"` | no |

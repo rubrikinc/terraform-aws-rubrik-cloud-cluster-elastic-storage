@@ -47,8 +47,15 @@ variable "aws_image_id" {
   default     = "latest"
 }
 
+variable "aws_create_key_pair" {
+  description = "Whether to generate an SSH key pair and attach it to the EC2 instances. Set to false for new deployments that should launch without an SSH key pair."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "aws_key_pair_name" {
-  description = "Name for the AWS SSH Key-Pair being created or the existing AWS SSH Key-Pair being used."
+  description = "Name of the AWS SSH key pair created by the module. Leave blank to use the generated name. Ignored when aws_create_key_pair is false."
   type        = string
   default     = ""
 }

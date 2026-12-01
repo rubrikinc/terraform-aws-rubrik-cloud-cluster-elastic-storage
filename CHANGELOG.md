@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add `aws_create_key_pair` (default `true`) to launch new clusters without an SSH key pair or private-key secret.
+
 ## v1.6.3
 
 - Pin the `terraform-aws-modules/security-group/aws` module to `~> 5.0`. Version 6.0.0 of that module is a rewrite that

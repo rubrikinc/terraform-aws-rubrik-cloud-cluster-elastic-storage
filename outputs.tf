@@ -11,7 +11,7 @@ output "s3_bucket" {
 }
 
 output "secrets_manager_private_key_name" {
-  value = "${var.cluster_name}-private-key"
+  value = var.aws_create_key_pair ? "${var.cluster_name}-private-key" : null
 }
 
 output "aws_region" {
@@ -20,6 +20,6 @@ output "aws_region" {
 }
 
 output "secrets_manager_get_ssh_key_command" {
-  value       = "aws secretsmanager get-secret-value --region ${data.aws_region.current.id} --secret-id ${var.cluster_name}-private-key --query SecretString --output text"
+  value       = var.aws_create_key_pair ? "aws secretsmanager get-secret-value --region ${data.aws_region.current.id} --secret-id ${var.cluster_name}-private-key --query SecretString --output text" : null
   description = "AWS CLI command to retrieve the SSH private key. The region is automatically detected from the AWS provider configuration."
 }
