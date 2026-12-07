@@ -34,6 +34,8 @@ variables {
 }
 
 run "uses_generated_ssh_key_by_default" {
+  state_key = "generated-key"
+
   assert {
     condition = (
       length(tls_private_key.cc-key) == 1 &&
@@ -42,6 +44,30 @@ run "uses_generated_ssh_key_by_default" {
       alltrue([for node in module.cluster_nodes.instances : node.key_name == "${var.cluster_name}.key-pair"])
     )
     error_message = "The default deployment must generate, store, and attach the SSH key."
+  }
+}
+
+run "removes_managed_ssh_key_when_disabled" {
+  state_key = "generated-key"
+
+  variables {
+    aws_create_key_pair = false
+  }
+
+  assert {
+    condition = (
+      length(tls_private_key.cc-key) == 0 &&
+      length(aws_secretsmanager_secret.cces-private-key) == 0 &&
+      length(aws_secretsmanager_secret_version.cces-private-key-value) == 0 &&
+      module.aws_key_pair.key_pair_name == "" &&
+      local.cluster_node_config.key_pair_name == null
+    )
+    error_message = "Disabling SSH key creation must remove the managed key resources and clear the configured key name."
+  }
+
+  assert {
+    condition     = output.secrets_manager_private_key_name == null && output.secrets_manager_get_ssh_key_command == null
+    error_message = "Disabling SSH key creation must clear the SSH key outputs."
   }
 }
 
