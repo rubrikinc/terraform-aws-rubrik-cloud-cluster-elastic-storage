@@ -16,7 +16,7 @@ locals {
     ami_id                      = local.ami_id
     sg_ids                      = local.sg_ids
     subnet_id                   = var.aws_subnet_id
-    key_pair_name               = local.aws_key_pair_name
+    key_pair_name               = var.aws_create_key_pair ? local.aws_key_pair_name : null
     disable_api_termination     = var.aws_disable_api_termination
     iam_instance_profile        = (var.aws_cloud_cluster_ec2_instance_profile_name == "" ? "${var.cluster_name}.instance-profile" : var.aws_cloud_cluster_ec2_instance_profile_name)
     availability_zone           = data.aws_subnet.rubrik_cloud_cluster.availability_zone
@@ -77,14 +77,19 @@ data "aws_ami_ids" "rubrik_cloud_cluster" {
 # SSH KEY PAIR FOR INSTANCES #
 ##############################
 
-# Create RSA key of size 4096 bits
+# Terraform automatically moves the existing singleton SSH resources to [0]
+# when count is added. Keep their resource names for upgrades.
 resource "tls_private_key" "cc-key" {
+  count = var.aws_create_key_pair ? 1 : 0
+
   algorithm = "RSA"
   rsa_bits  = 4096
 }
 
 # Store private key in AWS Secrets Manager
 resource "aws_secretsmanager_secret" "cces-private-key" {
+  count = var.aws_create_key_pair ? 1 : 0
+
   name                    = "${var.cluster_name}-private-key"
   recovery_window_in_days = var.private_key_recovery_window_in_days
 
@@ -92,17 +97,20 @@ resource "aws_secretsmanager_secret" "cces-private-key" {
 }
 
 resource "aws_secretsmanager_secret_version" "cces-private-key-value" {
-  secret_id     = aws_secretsmanager_secret.cces-private-key.id
-  secret_string = tls_private_key.cc-key.private_key_pem
+  count = var.aws_create_key_pair ? 1 : 0
+
+  secret_id     = aws_secretsmanager_secret.cces-private-key[0].id
+  secret_string = tls_private_key.cc-key[0].private_key_pem
 }
 
-# Create SSH Key
+# Use the upstream switch to keep the existing key pair's state address.
 module "aws_key_pair" {
   source  = "terraform-aws-modules/key-pair/aws"
   version = "~> 2.0.0"
 
+  create     = var.aws_create_key_pair
   key_name   = var.aws_key_pair_name == "" ? "${var.cluster_name}.key-pair" : var.aws_key_pair_name
-  public_key = tls_private_key.cc-key.public_key_openssh
+  public_key = one(tls_private_key.cc-key[*].public_key_openssh)
 
   tags = var.aws_tags
 }
