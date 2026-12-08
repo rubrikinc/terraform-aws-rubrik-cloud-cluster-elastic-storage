@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.6.4
 
 - Add `aws_create_key_pair` (default `true`) to launch new clusters without an SSH key pair or private-key secret.
 
